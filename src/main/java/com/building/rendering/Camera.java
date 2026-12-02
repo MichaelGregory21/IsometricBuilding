@@ -1,5 +1,7 @@
 package com.building.rendering;
 
+import java.awt.geom.Point2D;
+
 public class Camera {
     private double x;
     private double y;
@@ -15,5 +17,9 @@ public class Camera {
 
     public double getY() {
         return y;
+    }
+
+    public Point2D getPosition() {
+        return new Point2D.Double(x, y);
     }
 }

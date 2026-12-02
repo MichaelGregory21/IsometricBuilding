@@ -9,7 +9,8 @@ public enum Key {
     D(KeyEvent.VK_D),
     SPACE(KeyEvent.VK_SPACE),
     ENTER(KeyEvent.VK_ENTER),
-    ESCAPE(KeyEvent.VK_ESCAPE);
+    ESCAPE(KeyEvent.VK_ESCAPE),
+    SHIFT(KeyEvent.VK_SHIFT);
 
     private final int keyCode;
 
@@ -19,5 +20,14 @@ public enum Key {
 
     public int getKeyCode() {
         return keyCode;
+    }
+
+    public static Key fromKeyCode(int keyCode) {
+        for (Key key : values()) {
+            if (key.getKeyCode() == keyCode) {
+                return key;
+            }
+        }
+        return null;
     }
 }

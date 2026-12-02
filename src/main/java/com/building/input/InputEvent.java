@@ -13,7 +13,8 @@ public class InputEvent {
         MOUSE_3_RELEASED,
         MOUSE_1_CLICKED,
         MOUSE_2_CLICKED,
-        MOUSE_3_CLICKED
+        MOUSE_3_CLICKED,
+        MOUSE_WHEEL_MOVED
     }
 
     private final Type type;

@@ -32,12 +32,14 @@ public class Game {
     private final Camera camera;
     private final IsometricProjection projection;
 
+    @SuppressWarnings("unused")
     private final InputHandler inputHandler;
     private final InputQueue inputQueue = new InputQueue();
 
     private final Set<Key> heldKeys = new HashSet<>();
     private final Point2D mousePosition = new Point2D.Double();
     private final boolean[] mousePressed = new boolean[3];
+    private int mouseWheelRotation = 0;
 
     public Game() {
         Building building = makeBuilding();
@@ -82,7 +84,7 @@ public class Game {
     
     public void update(double deltaTime) {
         processInput();
-        currentState.update(deltaTime, heldKeys, mousePosition, mousePressed);
+        currentState.update(deltaTime, heldKeys, mousePosition, mousePressed, mouseWheelRotation);
     }
 
     public void render(Graphics2D graphics) {
@@ -143,8 +145,16 @@ public class Game {
                     Point2D position = (Point2D) event.getData();
                     mousePosition.setLocation(position);
                 }
+                case MOUSE_WHEEL_MOVED -> {
+                    int rotation = (int) event.getData();
+                    mouseWheelRotation += rotation;
+                }
             }
         }
+    System.out.println("Held keys: " + heldKeys);
+    System.out.println("Mouse position: " + mousePosition);
+    System.out.println("Mouse down: " + java.util.Arrays.toString(mousePressed));
+    System.out.println("Mouse wheel rotation: " + mouseWheelRotation);
     mousePosition.setLocation(inputQueue.getMousePosition());
     }
 }
