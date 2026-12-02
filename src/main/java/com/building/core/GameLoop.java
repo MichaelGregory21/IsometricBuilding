@@ -11,16 +11,18 @@ public class GameLoop {
 
     private final DoubleConsumer update;
     private final Runnable render;
+    private final Runnable processInput;
 
     public GameLoop(DoubleConsumer update, Runnable processInput, Runnable render) {
         this.update = update;
         this.render = render;
+        this.processInput = processInput;
     }
 
     public void start() {
         running = true;
-
-        thread = new Thread( () -> runLoop(), "Game Loop");
+        thread = new Thread(() -> runLoop(), "Game Loop");
+        thread.start();
     }
 
     public void stop() {
@@ -45,6 +47,8 @@ public class GameLoop {
 
             int updates = 0;
 
+            processInput.run();
+
             while (accumulator >= fixedDeltaNanos && updates < MAX_CATCH_UP_UPDATES) {
                 update.accept(fixedDeltaNanos);
 
@@ -57,6 +61,7 @@ public class GameLoop {
             }
 
             render.run();
+            processInput.run();
 
             long remainingTime = fixedDeltaNanos - accumulator;
 
