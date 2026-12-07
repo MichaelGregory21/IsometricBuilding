@@ -1,22 +1,31 @@
 package com.building.core;
 
+import java.awt.Color;
+import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.geom.Point2D;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.DoubleConsumer;
 
 import com.building.core.state.BuildingState;
 import com.building.core.state.GameState;
-import com.building.input.InputQueue;
-import com.building.input.Key;
 import com.building.input.InputEvent;
+import com.building.input.InputQueue;
+import com.building.input.InputDispatcher;
 import com.building.input.InputHandler;
+import com.building.input.Key;
 import com.building.model.Building;
 import com.building.model.Floor;
 import com.building.projection.IsometricProjection;
 import com.building.rendering.Camera;
 import com.building.rendering.Renderer;
+import com.building.ui.UIManager;
+import com.building.ui.UIRenderer;
+import com.building.ui.component.UILabel;
+import com.building.ui.overlays.DebugMenu;
 import com.building.rendering.RenderContext;
 
 public class Game {
@@ -30,31 +39,84 @@ public class Game {
 
     private final Renderer renderer;
     private final Camera camera;
-    private final IsometricProjection projection;
 
     @SuppressWarnings("unused")
     private final InputHandler inputHandler;
     private final InputQueue inputQueue = new InputQueue();
+    private final InputDispatcher inputDispatcher = new InputDispatcher(inputQueue, MAX_INPUT_EVENTS_PER_FRAME);
 
-    private final Set<Key> heldKeys = new HashSet<>();
-    private final Point2D mousePosition = new Point2D.Double();
-    private final boolean[] mousePressed = new boolean[3];
-    private int mouseWheelRotation = 0;
+    private final UIManager uiManager;
+    private final UIRenderer uiRenderer;
 
     public Game() {
         Building building = makeBuilding();
 
         camera = new Camera();
-        projection = new IsometricProjection();
         currentState = new BuildingState(building, camera);
         
-        RenderContext context = new RenderContext(projection, camera);
+        RenderContext context = new RenderContext(camera);
         renderer = new Renderer(context);
 
         gamePanel = new GamePanel(this);
         gameLoop = new GameLoop(dt -> update(dt), this::processInput, gamePanel::render);
 
         this.inputHandler = new InputHandler(gamePanel.getPanel(), inputQueue);
+
+        uiManager = new UIManager(inputDispatcher);
+        uiRenderer = new UIRenderer();
+
+        DebugMenu debug = new DebugMenu();
+        debug.setUpdateCallback(new DoubleConsumer() {
+            Set<Key> keysdown = new HashSet<>();
+            @SuppressWarnings("unlikely-arg-type")
+            public void accept(double deltaTime) {
+                Point2D mousePosition = inputQueue.getMousePosition();
+                Point2D isoPosition = IsometricProjection.screenToWorld(mousePosition.getX(), mousePosition.getY());
+                inputDispatcher.subscribe(debug, InputEvent.Type.KEY_PRESSED, event -> {
+                    Key key = (Key) event.getData();
+                    keysdown.add(key);
+                    if (key == Key.F) {
+                        debug.setVisible(!debug.isVisible());
+                    }
+                });
+                inputDispatcher.subscribe(debug, InputEvent.Type.KEY_RELEASED, event -> {
+                    Key key = (Key) event.getData();
+                    keysdown.remove(key);
+                });
+                double fps = gameLoop.getFPS();
+                debug.fpsLabel.setText("FPS: " + fps);
+                debug.isoPositionLabel.setText("Projected Mouse Position: (" + Math.round(isoPosition.getX()) + ", " + Math.round(isoPosition.getY()) + ")");
+                debug.mousePositionLabel.setText("Mouse Position: (" + mousePosition.getX() + ", " + mousePosition.getY() + ")");
+                debug.keysLabel.setText("Keys Down: " + keysdown);
+            }
+        });
+
+        UILabel label = new UILabel("Hello World", new Font("Arial", Font.PLAIN, 20), Color.black);
+        label.setPosition(100, 100);
+        label.setUpdateCallback(new DoubleConsumer() {
+            private double elapsedTime;
+
+            @Override
+            public void accept(double deltaTime) {
+                elapsedTime += deltaTime;
+
+                double angularSpeed = 2 * Math.PI;
+
+                double offsetX = 10 * Math.cos(angularSpeed * elapsedTime);
+                double offsetY = 10 * Math.sin(angularSpeed * elapsedTime);
+
+                label.setPosition(50 + offsetX, 50 + offsetY);
+
+                float red = (float) (0.5 + 0.5 * Math.sin(angularSpeed * elapsedTime));
+                float green = (float) (0.5 + 0.5 * Math.sin(angularSpeed * elapsedTime - 2 * Math.PI / 3));
+                float blue = (float) (0.5 + 0.5 * Math.sin(angularSpeed * elapsedTime - 4 * Math.PI / 3));
+
+                label.setColor(new Color(red, green, blue));
+            }
+        });
+
+        uiManager.add(debug);
+        uiManager.add(label);
     }
 
     public void start() {
@@ -84,77 +146,15 @@ public class Game {
     
     public void update(double deltaTime) {
         processInput();
-        currentState.update(deltaTime, heldKeys, mousePosition, mousePressed, mouseWheelRotation);
+        uiManager.update(deltaTime);
     }
 
     public void render(Graphics2D graphics) {
         currentState.render(renderer);
+        uiRenderer.render(graphics, uiManager.getRootElements());
     }
 
     private void processInput() {
-        List<InputEvent> events = inputQueue.drainEvents(MAX_INPUT_EVENTS_PER_FRAME);
-        for (InputEvent event : events) {
-            switch (event.getType()) {
-                case KEY_PRESSED -> {
-                    Key key = (Key) event.getData();
-                    heldKeys.add(key);
-                }
-                case KEY_RELEASED -> {
-                    Key key = (Key) event.getData();
-                    heldKeys.remove(key);
-                }
-                case MOUSE_1_PRESSED -> {
-                    Point2D position = (Point2D) event.getData();
-                    mousePosition.setLocation(position);
-                    mousePressed[0] = true;
-                }
-                case MOUSE_2_PRESSED -> {
-                    Point2D position = (Point2D) event.getData();
-                    mousePosition.setLocation(position);
-                    mousePressed[1] = true;
-                }
-                case MOUSE_3_PRESSED -> {
-                    Point2D position = (Point2D) event.getData();
-                    mousePosition.setLocation(position);
-                    mousePressed[2] = true;
-                }
-                case MOUSE_1_RELEASED -> {
-                    Point2D position = (Point2D) event.getData();
-                    mousePosition.setLocation(position);
-                    mousePressed[0] = false;
-                }
-                case MOUSE_2_RELEASED -> {
-                    Point2D position = (Point2D) event.getData();
-                    mousePosition.setLocation(position);
-                    mousePressed[1] = false;
-                }
-                case MOUSE_3_RELEASED -> {
-                    Point2D position = (Point2D) event.getData();
-                    mousePosition.setLocation(position);
-                    mousePressed[2] = false;
-                }
-                case MOUSE_1_CLICKED -> {
-                    Point2D position = (Point2D) event.getData();
-                    mousePosition.setLocation(position);
-                }
-                case MOUSE_2_CLICKED -> {
-                    Point2D position = (Point2D) event.getData();
-                    mousePosition.setLocation(position);
-                }
-                case MOUSE_3_CLICKED -> {
-                    Point2D position = (Point2D) event.getData();
-                    mousePosition.setLocation(position);
-                }
-                case MOUSE_WHEEL_MOVED -> {
-                    int rotation = (int) event.getData();
-                    mouseWheelRotation += rotation;
-                }
-            }
-        }
-    System.out.println("Held keys: " + heldKeys);
-    System.out.println("Mouse position: " + mousePosition);
-    System.out.println("Mouse down: " + java.util.Arrays.toString(mousePressed));
-    System.out.println("Mouse wheel rotation: " + mouseWheelRotation);
-    mousePosition.setLocation(inputQueue.getMousePosition());
+        inputDispatcher.handleInputs();
     }
 }

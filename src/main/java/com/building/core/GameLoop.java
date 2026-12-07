@@ -13,6 +13,11 @@ public class GameLoop {
     private final Runnable render;
     private final Runnable processInput;
 
+    private double fps = 0;
+
+    private int frameCount = 0;
+    private double fpsTimer = 0;
+
     public GameLoop(DoubleConsumer update, Runnable processInput, Runnable render) {
         this.update = update;
         this.render = render;
@@ -37,6 +42,7 @@ public class GameLoop {
 
         long previousTime = System.nanoTime();
         long accumulator = 0;
+        fpsTimer = previousTime;
 
         while (running) {
             long currentTime = System.nanoTime();
@@ -50,7 +56,7 @@ public class GameLoop {
             processInput.run();
 
             while (accumulator >= fixedDeltaNanos && updates < MAX_CATCH_UP_UPDATES) {
-                update.accept(fixedDeltaNanos);
+                update.accept(fixedDeltaNanos / 1_000_000_000.0);
 
                 accumulator -= fixedDeltaNanos;
                 updates++;
@@ -61,6 +67,15 @@ public class GameLoop {
             }
 
             render.run();
+            frameCount++;
+
+            long fpsCurrentTime = System.nanoTime();
+
+            if (fpsCurrentTime - fpsTimer >= 1_000_000_000L) {
+                fps = frameCount;
+                frameCount = 0;
+                fpsTimer = fpsCurrentTime;
+            }
             processInput.run();
 
             long remainingTime = fixedDeltaNanos - accumulator;
@@ -75,5 +90,9 @@ public class GameLoop {
                 }
             }
         }
+    }
+
+    public double getFPS() {
+        return fps;
     }
 }

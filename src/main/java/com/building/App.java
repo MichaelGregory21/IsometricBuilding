@@ -1,6 +1,9 @@
 
 package com.building;
 
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 
@@ -15,6 +18,12 @@ public class App {
 
             JFrame window = new JFrame("Isometric Building");
             window.add(game.getGamePanel().getPanel());
+            window.addWindowListener(new WindowAdapter() {
+                @Override 
+                public void windowClosing(WindowEvent e) {
+                    game.stop();
+                }
+            });
 
             window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             window.setSize(1000, 700);

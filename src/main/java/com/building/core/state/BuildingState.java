@@ -1,10 +1,12 @@
 package com.building.core.state;
 
+import java.awt.Point;
 import java.awt.geom.Point2D;
 import java.util.Set;
 
 import com.building.input.Key;
 import com.building.model.Building;
+import com.building.projection.IsometricProjection;
 import com.building.rendering.Camera;
 import com.building.rendering.Renderer;
 
@@ -13,6 +15,8 @@ public class BuildingState implements GameState {
     private final Building building;
     private final Camera camera;
     private int prevMouseWheelRotation = 0;
+
+    private Point hoveredTile;
 
     public BuildingState(Building building, Camera camera) {
         this.building = building;
@@ -42,11 +46,14 @@ public class BuildingState implements GameState {
             }
             prevMouseWheelRotation = mouseWheelRotation;
         }
+
+        hoveredTile = IsometricProjection.screenToTile(mousePosition.getX() + camera.getX(), mousePosition.getY() + camera.getY());
     }
 
     @Override
     public void render(Renderer renderer) {
         renderer.renderBuilding(building);
+        renderer.renderTileHighlight(hoveredTile);
     }
     
 }

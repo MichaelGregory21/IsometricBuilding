@@ -37,6 +37,6 @@ public class InputQueue {
     }
 
     public Point getMousePosition() {
-        return mousePosition;
+        return new Point(mousePosition);
     }
 }

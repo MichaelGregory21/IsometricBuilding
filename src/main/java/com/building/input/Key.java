@@ -7,6 +7,7 @@ public enum Key {
     A(KeyEvent.VK_A),
     S(KeyEvent.VK_S),
     D(KeyEvent.VK_D),
+    F(KeyEvent.VK_F),
     SPACE(KeyEvent.VK_SPACE),
     ENTER(KeyEvent.VK_ENTER),
     ESCAPE(KeyEvent.VK_ESCAPE),
