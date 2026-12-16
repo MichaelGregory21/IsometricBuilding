@@ -2,9 +2,13 @@ package com.building.input;
 
 import java.awt.KeyEventDispatcher;
 import java.awt.KeyboardFocusManager;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.HashSet;
+import java.util.Set;
 
 import javax.swing.JPanel;
 
@@ -12,6 +16,7 @@ import javax.swing.JPanel;
 public class InputHandler {
 
     private final InputQueue inputQueue;
+    private final Set<Key> pressedKeys = new HashSet<>();
 
     public InputHandler(JPanel panel, InputQueue inputQueue) {
         this.inputQueue = inputQueue;
@@ -23,18 +28,33 @@ public class InputHandler {
     private void setUpKeyboard(JPanel panel) {
         KeyEventDispatcher dispatcher = e -> {
             Key key = Key.fromKeyCode(e.getKeyCode());
-            if (key == null) {
-                return false;
-            }
-            if (e.getID() == KeyEvent.KEY_PRESSED) {
-                inputQueue.publish(new InputEvent(InputEvent.Type.KEY_PRESSED, key));
-            }
-            else if (e.getID() == KeyEvent.KEY_RELEASED) {
-                inputQueue.publish(new InputEvent(InputEvent.Type.KEY_RELEASED, key));
+            
+            switch(e.getID()) {
+                case KeyEvent.KEY_PRESSED -> {
+                    if (key != null && pressedKeys.add(key)) {
+                        inputQueue.publish(new InputEvent(InputEvent.Type.KEY_PRESSED, key));
+                    }
+                }
+                case KeyEvent.KEY_RELEASED -> {
+                    if (key != null && pressedKeys.remove(key)) {
+                        inputQueue.publish(new InputEvent(InputEvent.Type.KEY_RELEASED, key));
+                        inputQueue.publish(new InputEvent(InputEvent.Type.KEY_CLICKED, key));
+                    }
+                }
+                case KeyEvent.KEY_TYPED -> {
+                    inputQueue.publish(new InputEvent(InputEvent.Type.KEY_TYPED, e.getKeyChar()));
+                }
             }
             return false;
         };
         KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(dispatcher);
+
+        panel.addFocusListener(new FocusAdapter() {
+            @Override 
+            public void focusLost(FocusEvent e) {
+                releaseAllKeys();
+            }
+        });
     }
 
     private void setupMouse(JPanel panel) {
@@ -92,5 +112,13 @@ public class InputHandler {
 
     private void updateMousePosition(MouseEvent e) {
         inputQueue.setMousePosition(e.getPoint());
+        inputQueue.publish(new InputEvent(InputEvent.Type.MOUSE_MOVED, e.getPoint()));
+    }
+
+    private void releaseAllKeys() {
+        for (Key key : pressedKeys) {
+            inputQueue.publish(new InputEvent(InputEvent.Type.KEY_RELEASED, key));
+        }
+        pressedKeys.clear();
     }
 }

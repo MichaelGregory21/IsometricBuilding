@@ -28,14 +28,14 @@ public class InputDispatcher {
                     subscription.getCallback().accept(event);
                     continue;
                 }
-                if (subscription.getFilter().test(event.getData())) {
+                if (subscription.getFilter().test(event)) {
                     subscription.getCallback().accept(event);
                 }
             }
         }
     }
 
-    public InputSubscription subscribe(InputListener subscriber, InputEvent.Type eventType, Consumer<InputEvent> callback, Predicate<Object> filter) {
+    public InputSubscription subscribe(InputListener subscriber, InputEvent.Type eventType, Consumer<InputEvent> callback, Predicate<InputEvent> filter) {
         InputSubscription subscription = new InputSubscription(subscriber, callback, filter);
         if (subscribers.get(eventType) == null) {
             subscribers.put(eventType, new ArrayList<>());

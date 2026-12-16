@@ -1,31 +1,31 @@
 package com.building.core;
 
-import java.awt.Color;
-import java.awt.Font;
 import java.awt.Graphics2D;
-import java.awt.geom.Point2D;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.function.DoubleConsumer;
+import java.awt.Insets;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+
+import javax.imageio.ImageIO;
 
 import com.building.core.state.BuildingState;
 import com.building.core.state.GameState;
-import com.building.input.InputEvent;
 import com.building.input.InputQueue;
 import com.building.input.InputDispatcher;
 import com.building.input.InputHandler;
-import com.building.input.Key;
 import com.building.model.Building;
 import com.building.model.Floor;
-import com.building.projection.IsometricProjection;
 import com.building.rendering.Camera;
+import com.building.rendering.ImageUtils;
 import com.building.rendering.Renderer;
 import com.building.ui.UIManager;
 import com.building.ui.UIRenderer;
-import com.building.ui.component.UILabel;
+import com.building.ui.component.UIButton;
+import com.building.ui.layout.CrossAlignment;
+import com.building.ui.layout.SizeSpec;
+import com.building.ui.layout.layouts.GridLayout;
 import com.building.ui.overlays.DebugMenu;
+import com.building.ui.style.backgrounds.UINinePanelBackground;
+import com.building.ui.window.UIWindow;
 import com.building.rendering.RenderContext;
 
 public class Game {
@@ -48,6 +48,8 @@ public class Game {
     private final UIManager uiManager;
     private final UIRenderer uiRenderer;
 
+    DebugMenu debug;
+
     public Game() {
         Building building = makeBuilding();
 
@@ -65,58 +67,38 @@ public class Game {
         uiManager = new UIManager(inputDispatcher);
         uiRenderer = new UIRenderer();
 
-        DebugMenu debug = new DebugMenu();
-        debug.setUpdateCallback(new DoubleConsumer() {
-            Set<Key> keysdown = new HashSet<>();
-            @SuppressWarnings("unlikely-arg-type")
-            public void accept(double deltaTime) {
-                Point2D mousePosition = inputQueue.getMousePosition();
-                Point2D isoPosition = IsometricProjection.screenToWorld(mousePosition.getX(), mousePosition.getY());
-                inputDispatcher.subscribe(debug, InputEvent.Type.KEY_PRESSED, event -> {
-                    Key key = (Key) event.getData();
-                    keysdown.add(key);
-                    if (key == Key.F) {
-                        debug.setVisible(!debug.isVisible());
-                    }
-                });
-                inputDispatcher.subscribe(debug, InputEvent.Type.KEY_RELEASED, event -> {
-                    Key key = (Key) event.getData();
-                    keysdown.remove(key);
-                });
-                double fps = gameLoop.getFPS();
-                debug.fpsLabel.setText("FPS: " + fps);
-                debug.isoPositionLabel.setText("Projected Mouse Position: (" + Math.round(isoPosition.getX()) + ", " + Math.round(isoPosition.getY()) + ")");
-                debug.mousePositionLabel.setText("Mouse Position: (" + mousePosition.getX() + ", " + mousePosition.getY() + ")");
-                debug.keysLabel.setText("Keys Down: " + keysdown);
-            }
-        });
+        debug = new DebugMenu(inputDispatcher);      
 
-        UILabel label = new UILabel("Hello World", new Font("Arial", Font.PLAIN, 20), Color.black);
-        label.setPosition(100, 100);
-        label.setUpdateCallback(new DoubleConsumer() {
-            private double elapsedTime;
+        UIWindow window = new UIWindow();
+        window.setBounds(100, 100, 400, 800);
+        BufferedImage sprite;
+        try {
+            sprite = ImageIO.read(getClass().getResourceAsStream("/assets/window texture.png"));
+        } catch (IOException e) {
+            e.printStackTrace();
+            sprite = new BufferedImage(0, 0, 0, null);
+        }
+        double scale = 5.0;
+        sprite = ImageUtils.scale(sprite, scale);
+        UINinePanelBackground background = new UINinePanelBackground(sprite, new Insets((int) Math.ceil(1 * scale), 
+                                                                                        (int) Math.ceil(2 * scale), 
+                                                                                        (int) Math.ceil(4 * scale), 
+                                                                                        (int) Math.ceil(2 * scale)));
+        window.setBackground(background);
+        window.setClippingChildren(true);
+        window.setLayout(new GridLayout(3,10, 10, CrossAlignment.CENTER, CrossAlignment.CENTER));
+        window.setPadding(new Insets(10, 10, 10, 10));
 
-            @Override
-            public void accept(double deltaTime) {
-                elapsedTime += deltaTime;
+        uiManager.add(window);
 
-                double angularSpeed = 2 * Math.PI;
-
-                double offsetX = 10 * Math.cos(angularSpeed * elapsedTime);
-                double offsetY = 10 * Math.sin(angularSpeed * elapsedTime);
-
-                label.setPosition(50 + offsetX, 50 + offsetY);
-
-                float red = (float) (0.5 + 0.5 * Math.sin(angularSpeed * elapsedTime));
-                float green = (float) (0.5 + 0.5 * Math.sin(angularSpeed * elapsedTime - 2 * Math.PI / 3));
-                float blue = (float) (0.5 + 0.5 * Math.sin(angularSpeed * elapsedTime - 4 * Math.PI / 3));
-
-                label.setColor(new Color(red, green, blue));
-            }
-        });
+        for (int i = 0; i < 50; i++) {
+            UIButton indexButton = new UIButton("Label " + (i+1));
+            indexButton.setWidthSpec(SizeSpec.fill());
+            indexButton.setAction(indexButton::delete);
+            window.add(indexButton);
+        }        
 
         uiManager.add(debug);
-        uiManager.add(label);
     }
 
     public void start() {
@@ -145,6 +127,7 @@ public class Game {
     }
     
     public void update(double deltaTime) {
+        debug.fps = gameLoop.getFPS();
         processInput();
         uiManager.update(deltaTime);
     }

@@ -6,9 +6,9 @@ import java.util.function.Predicate;
 public class InputSubscription {
     private InputListener listener;
     private Consumer<InputEvent> callback;
-    private Predicate<Object> filter;
+    private Predicate<InputEvent> filter;
 
-    public InputSubscription(InputListener listener, Consumer<InputEvent> callback, Predicate<Object> filter) {
+    public InputSubscription(InputListener listener, Consumer<InputEvent> callback, Predicate<InputEvent> filter) {
         this.listener = listener;
         this.callback = callback;
         this.filter = filter;
@@ -22,7 +22,7 @@ public class InputSubscription {
         return callback;
     }
 
-    public Predicate<Object> getFilter() {
+    public Predicate<InputEvent> getFilter() {
         return filter;
     }
 }

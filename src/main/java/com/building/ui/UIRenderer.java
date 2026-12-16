@@ -1,10 +1,12 @@
 package com.building.ui;
 
 import java.awt.Graphics2D;
+import java.awt.Insets;
 import java.awt.geom.Rectangle2D;
 import java.util.List;
 
 import com.building.ui.container.UIContainer;
+import com.building.ui.style.UIRenderable;
 
 public class UIRenderer {
     public void render(Graphics2D graphics, List<UIElement> rootElements) {
@@ -24,14 +26,27 @@ public class UIRenderer {
             Rectangle2D bounds = element.getBounds();
             graphics.translate(bounds.getX(), bounds.getY());
 
-            element.render(graphics);
+            if (element.hasBackground() && element.isVisible() && element.isEnabled()) {
+                element.getBackground().render(graphics);
+            }
 
-            if (element instanceof UIContainer container) {
+            if (element instanceof UIRenderable renderable && element.isVisible() && element.isEnabled()) {
+                renderable.render(graphics);
+            }
+
+            if (element instanceof UIContainer container && element.isVisible() && element.isEnabled()) {
                 Graphics2D childGraphics = (Graphics2D) graphics.create();
 
                 try {
                     if (container.isClippingChildren()) {
-                        childGraphics.clip(new Rectangle2D.Double(0, 0, element.getWidth(), element.getHeight()));
+                        Insets padding = container.getPadding();
+
+                        childGraphics.clip(new Rectangle2D.Double(
+                            padding.left,
+                            padding.top,
+                            Math.max(0, container.getWidth() - padding.left - padding.right),
+                            Math.max(0, container.getHeight() - padding.top - padding.bottom)
+                        ));
                     }
                     for (UIElement child : container.getChildren()) {
                         renderElement(childGraphics, child);

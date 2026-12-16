@@ -8,18 +8,12 @@ import java.util.List;
 
 import com.building.ui.UIElement;
 import com.building.ui.container.UIContainer;
+import com.building.ui.layout.CrossAlignment;
 import com.building.ui.layout.SizeSpec;
-import com.building.ui.layout.UILayout;
 import com.building.ui.layout.constraints.LayoutConstraints;
+import com.building.ui.layout.constraints.ListConstraints;
 
 public abstract class ListLayout implements UILayout {
-
-    public enum CrossAlignment {
-        START,
-        CENTER,
-        END,
-        STRETCH
-    }
 
     private final int spacing;
     private final CrossAlignment crossAlignment;
@@ -38,7 +32,7 @@ public abstract class ListLayout implements UILayout {
 
     @Override
     public void arrange(UIContainer container) {
-        List<UIElement> children = container.getChildren();
+        List<UIElement> children = resolveChildren(container);
 
         if (children.isEmpty()) {
             return;
@@ -58,7 +52,6 @@ public abstract class ListLayout implements UILayout {
         
         for (int i = 0; i < children.size(); i++) {
             UIElement child = children.get(i);
-            Insets childPadding = child.getPadding();
 
             double primarySize = sizes[i];
 
@@ -73,15 +66,15 @@ public abstract class ListLayout implements UILayout {
             double y;
 
             if (isVertical()) {
-                childWidth = Math.max(0, crossSize - childPadding.left - childPadding.right);
-                childHeight = Math.max(0, primarySize - childPadding.top - childPadding.bottom);
-                x = padding.left + crossPosition + childPadding.left;
-                y = position + childPadding.top;
+                childWidth = crossSize;
+                childHeight = primarySize;
+                x = padding.left + crossPosition;
+                y = position;
             } else {
-                childWidth = Math.max(0, primarySize - childPadding.left - childPadding.right);
-                childHeight = Math.max(0, crossSize - childPadding.top - childPadding.bottom);
-                x = position + childPadding.left;
-                y = padding.top + crossPosition + childPadding.top;
+                childWidth = primarySize;
+                childHeight = crossSize;
+                x = position;
+                y = padding.top + crossPosition;
             }
 
             child.setBounds(x, y, childWidth, childHeight);
@@ -219,7 +212,7 @@ public abstract class ListLayout implements UILayout {
 
     @Override
     public boolean supportsConstraints(LayoutConstraints constraints) {
-        return constraints == null;
+        return constraints == null || constraints instanceof ListConstraints;
     }
 
 // --------------------------------------------------------------------------
@@ -260,6 +253,46 @@ public abstract class ListLayout implements UILayout {
 
             return Math.min(preferredCrossSize, availableCrossSize);
         }
+    }
+
+    private List<UIElement> resolveChildren(UIContainer container) {
+        List<UIElement> children = container.getChildren();
+
+        List<UIElement> ordered = new ArrayList<>(java.util.Collections.nCopies(children.size(), null));
+
+        for (UIElement child : children) {
+            LayoutConstraints constraints = container.getConstraints(child);
+
+            if (constraints == null) {
+                continue;
+            }
+
+            ListConstraints listConstraints = (ListConstraints) constraints;
+            int index = listConstraints.getIndex();
+
+            if (index >= ordered.size()) {
+                throw new IllegalArgumentException("List constraint index exceeds the number of children");
+            }
+
+            ordered.set(index, child);
+        }
+
+        int nextIndex = 0;
+
+        for (UIElement child : children) {
+            if (container.getConstraints(child) != null) {
+                continue;
+            }
+
+            while (ordered.get(nextIndex) != null) {
+                nextIndex++;
+            }
+
+            ordered.set(nextIndex, child);
+            nextIndex++;
+        }
+
+        return ordered;
     }
     
 }

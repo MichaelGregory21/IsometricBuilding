@@ -72,16 +72,15 @@ public class UIManager implements InputListener {
     }
 
     private void updateElement(UIElement element, double deltaTime) {
-        if (!element.isVisible()) {
+        if (!element.isEnabled()) {
             return;
         }
         element.update(deltaTime);
         if (element instanceof UIContainer container) {
             for (UIElement child : container.getChildren()) {
-                if (child.updatable()) {
-                    updateElement(child, deltaTime);
-                }
+                updateElement(child, deltaTime);
             }
+            container.arrange();
         }
     }
 
@@ -102,9 +101,9 @@ public class UIManager implements InputListener {
 
         if (hit != null && hit.element() instanceof UIInteractable interactable) {
             switch (button) {
-                case 1: {interactable.onMouse1Pressed(toLocalPosition(position, pressedElement));}
-                case 2: {interactable.onMouse2Pressed(toLocalPosition(position, pressedElement));}
-                case 3: {interactable.onMouse3Pressed(toLocalPosition(position, pressedElement));}
+                case 1 -> {interactable.onMouse1Pressed(toLocalPosition(position, pressedElement));}
+                case 2 -> {interactable.onMouse2Pressed(toLocalPosition(position, pressedElement));}
+                case 3 -> {interactable.onMouse3Pressed(toLocalPosition(position, pressedElement));}
             }
         } else {
             setFocusedElement(null);
@@ -116,18 +115,19 @@ public class UIManager implements InputListener {
         HitResult hit = findElementAt(position);
 
         if (pressedElement != null && pressedElement.element() instanceof UIInteractable interactable) {
-            interactable.onMouse1Released(toLocalPosition(position, pressedElement));
+            Point2D localPosition = toLocalPosition(position, pressedElement);
+
             switch (button) {
-                case 1: interactable.onMouse1Released(toLocalPosition(position, pressedElement));
-                case 2: interactable.onMouse2Released(toLocalPosition(position, pressedElement));
-                case 3: interactable.onMouse3Released(toLocalPosition(position, pressedElement));
+                case 1 -> interactable.onMouse1Released(localPosition);
+                case 2 -> interactable.onMouse2Released(localPosition);
+                case 3 -> interactable.onMouse3Released(localPosition);
             }
 
             if (hit != null && hit.element() == pressedElement.element()) {
                 switch (button) {
-                    case 1: interactable.onMouse1Clicked(toLocalPosition(position, pressedElement));
-                    case 2: interactable.onMouse2Clicked(toLocalPosition(position, pressedElement));
-                    case 3: interactable.onMouse3Clicked(toLocalPosition(position, pressedElement));
+                    case 1 -> interactable.onMouse1Clicked(localPosition);
+                    case 2 -> interactable.onMouse2Clicked(localPosition);
+                    case 3 -> interactable.onMouse3Clicked(localPosition);
                 }
             }
         }
@@ -181,7 +181,7 @@ public class UIManager implements InputListener {
     private void updateHoveredElement(HitResult hit, Point2D position) {
         if (hoveredElement != null && (hit == null || hoveredElement.element() != hit.element())) {
             if (hoveredElement.element() instanceof UIInteractable interactable) {
-                interactable.onPointerExit(toLocalPosition(position, hit));
+                interactable.onPointerExit(toLocalPosition(position, hoveredElement));
             }
         }
 
@@ -192,7 +192,7 @@ public class UIManager implements InputListener {
         }
 
         if (hit != null && hit.element() instanceof UIInteractable interactable) {
-            interactable.onPointerMove(toLocalPosition(position, hoveredElement));
+            interactable.onPointerMove(toLocalPosition(position, hit));
         }
 
         hoveredElement = hit;

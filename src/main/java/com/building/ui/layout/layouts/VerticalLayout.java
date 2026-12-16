@@ -1,6 +1,7 @@
 package com.building.ui.layout.layouts;
 
 import com.building.ui.UIElement;
+import com.building.ui.layout.CrossAlignment;
 import com.building.ui.layout.SizeSpec;
 
 public class VerticalLayout extends ListLayout {
@@ -10,7 +11,7 @@ public class VerticalLayout extends ListLayout {
     }
 
     public VerticalLayout(int spacing) {
-        super(spacing, CrossAlignment.STRETCH);
+        super(spacing);
     }
 
     @Override

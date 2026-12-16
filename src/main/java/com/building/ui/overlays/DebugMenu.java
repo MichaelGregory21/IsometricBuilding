@@ -1,50 +1,47 @@
 package com.building.ui.overlays;
 
-import java.awt.Graphics2D;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.function.DoubleConsumer;
 import java.awt.geom.Point2D;
 
 import com.building.ui.component.UILabel;
 import com.building.ui.container.UIContainer;
 import com.building.ui.layout.SizeSpec;
-import com.building.ui.layout.UILayout;
 import com.building.ui.layout.layouts.VerticalLayout;
+import com.building.input.InputDispatcher;
+import com.building.input.InputEvent;
 import com.building.input.InputListener;
-import com.building.input.Key;;
+import com.building.input.Key;
+import com.building.projection.IsometricProjection;
 
-public class DebugMenu extends UIContainer implements InputListener{
+public class DebugMenu extends UIContainer implements InputListener {
 
-    public final UILabel fpsLabel;
-    public final UILabel mousePositionLabel;
-    public final UILabel isoPositionLabel;
-    public final UILabel keysLabel;
+    private final UILabel fpsLabel;
+    private final UILabel mousePositionLabel;
+    private final UILabel isoPositionLabel;
+    private final UILabel keysLabel;
 
-    private double fps;
-    private Point2D mousePosition;
+    private Set<Key> keysDown = new HashSet<>();
+    public double fps;
     private Point2D isoPosition;
-    private List<Key> keys;
+    private Point2D mousePosition;
 
-    public DebugMenu() {
+    public DebugMenu(InputDispatcher dispatcher) {
 
-        fpsLabel = new UILabel("FPS: --");
-        mousePositionLabel = new UILabel("Mouse: --");
-        isoPositionLabel = new UILabel("Isometric: --");
-        keysLabel = new UILabel("Keys: --");
+        setVisible(false);
 
-        fpsLabel.setHeightSpec(SizeSpec.preferred());
-        fpsLabel.setWidthSpec(SizeSpec.preferred());
+        fpsLabel = new UILabel();
+        mousePositionLabel = new UILabel();
+        isoPositionLabel = new UILabel();
+        keysLabel = new UILabel();
 
-        mousePositionLabel.setHeightSpec(SizeSpec.preferred());
-        mousePositionLabel.setWidthSpec(SizeSpec.preferred());
+        fpsLabel.setSpec(SizeSpec.preferred());
+        mousePositionLabel.setSpec(SizeSpec.preferred());
+        isoPositionLabel.setSpec(SizeSpec.preferred());
+        keysLabel.setSpec(SizeSpec.preferred());
 
-        isoPositionLabel.setHeightSpec(SizeSpec.preferred());
-        isoPositionLabel.setWidthSpec(SizeSpec.preferred());
-
-        keysLabel.setHeightSpec(SizeSpec.preferred());
-        keysLabel.setWidthSpec(SizeSpec.preferred());
-
-        UILayout layout = new VerticalLayout(0);
-        setLayout(layout);
+        setLayout(new VerticalLayout(0));
 
         add(fpsLabel, null);
         add(mousePositionLabel, null);
@@ -53,12 +50,30 @@ public class DebugMenu extends UIContainer implements InputListener{
 
         arrange();
 
-        System.out.println(fpsLabel.getBounds());
-        System.out.println(mousePositionLabel.getBounds());
-        System.out.println(isoPositionLabel.getBounds());
-        System.out.println(keysLabel.getBounds());
-    }
+        dispatcher.subscribe(this, InputEvent.Type.KEY_PRESSED, 
+            event -> setVisible(!isVisible()),
+            event -> event.getData() == Key.F3
+        );
 
-    @Override
-    public void render(Graphics2D graphics) {}
+        dispatcher.subscribe(this, InputEvent.Type.KEY_PRESSED,
+            event -> keysDown.add((Key) event.getData())
+        );
+
+        dispatcher.subscribe(this, InputEvent.Type.KEY_RELEASED, 
+            event -> keysDown.remove((Key) event.getData())
+        );
+
+        setUpdateCallback(new DoubleConsumer() {
+            
+            public void accept(double deltaTime) {
+                mousePosition = dispatcher.getMousePosition();
+                isoPosition = IsometricProjection.screenToWorld(mousePosition.getX(), mousePosition.getY());
+
+                fpsLabel.setText("FPS: " + fps);
+                isoPositionLabel.setText("Projected Mouse Position: (" + Math.round(isoPosition.getX()) + ", " + Math.round(isoPosition.getY()) + ")");
+                mousePositionLabel.setText("Mouse Position: (" + mousePosition.getX() + ", " + mousePosition.getY() + ")");
+                keysLabel.setText("Keys Down: " + keysDown);
+            }
+        });
+    }
 }

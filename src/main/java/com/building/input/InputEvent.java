@@ -6,6 +6,7 @@ public class InputEvent {
         KEY_PRESSED,
         KEY_RELEASED,
         KEY_TYPED,
+        KEY_CLICKED,
         MOUSE_1_PRESSED,
         MOUSE_2_PRESSED,
         MOUSE_3_PRESSED,

@@ -7,16 +7,16 @@ import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.Insets;
 import java.awt.font.LineMetrics;
-import java.awt.geom.Rectangle2D;
 import java.util.Objects;
 
 import com.building.ui.UIElement;
 import com.building.ui.layout.TextAlignment;
 import com.building.ui.style.UIFontMetrics;
+import com.building.ui.style.UIRenderable;
 
-public class UILabel extends UIElement {
+public class UILabel extends UIElement implements UIRenderable {
 
-    private final double LINE_HEIGHT_MULTIPLIER = 0.8;
+    private final double LINE_HEIGHT_MULTIPLIER = 1.0;
 
     private String text;
     private Font font;
@@ -45,6 +45,10 @@ public class UILabel extends UIElement {
         this(text, null, null);
     }
 
+    public UILabel() {
+        this(null, null, null);
+    }
+
     public void setText(String text) {
         this.text = Objects.requireNonNull(text);
         invalidatePreferredSize();
@@ -58,18 +62,22 @@ public class UILabel extends UIElement {
         this.font = font;
     }
 
+    public void setAlignment(TextAlignment alignment) {
+        this.alignment = alignment;
+    }
+
 
     @Override
     public Dimension getPreferredSize() {
-        Rectangle2D bounds = font.getStringBounds(text, UIFontMetrics.CONTEXT);
+        LineMetrics metrics = font.getLineMetrics(
+                text, UIFontMetrics.CONTEXT);
 
-        LineMetrics metrics = font.getLineMetrics(text, UIFontMetrics.CONTEXT);
+        int width = (int) Math.ceil(
+                font.getStringBounds(text, UIFontMetrics.CONTEXT).getWidth());
 
-        int width = (int) Math.ceil(bounds.getWidth());
-        int height = (int) Math.ceil(metrics.getAscent() + metrics.getDescent()
-        );
+        int height = (int) Math.ceil(metrics.getHeight());
 
-        return new Dimension(width, (int) Math.ceil(height * LINE_HEIGHT_MULTIPLIER));
+        return new Dimension(width, height);
     }
 
 
@@ -81,8 +89,8 @@ public class UILabel extends UIElement {
         FontMetrics metrics = graphics.getFontMetrics(font);
         Insets padding = getPadding();
 
-        double contentX = getBounds().getX() + padding.left;
-        double contentY = getBounds().getY() + padding.top;
+        double contentX = padding.left;
+        double contentY = padding.top;
         double contentWidth = getWidth() - padding.left - padding.right;
         double contentHeight = getHeight() - padding.top - padding.bottom;
 
@@ -95,7 +103,6 @@ public class UILabel extends UIElement {
         };
 
         double y = contentY + (contentHeight - metrics.getHeight()) / 2.0 + metrics.getAscent();
-
         graphics.drawString(text, (float) x, (float) y);
     }
     
