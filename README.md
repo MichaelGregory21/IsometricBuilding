@@ -4,28 +4,48 @@ A cozy isometric interior-design and building game, developed in Java.
 
 ## About
 
-IsometricBuilding is a game project focused on creating and decorating interiors in an isometric environment. The goal is to provide a relaxing, creative experience where players can design spaces, arrange furniture, and personalize their surroundings.
+IsometricBuilding is a game project centered around designing, furnishing, and personalizing interior spaces in an isometric environment.
 
-The project is currently in active development, with an emphasis on building a flexible foundation for the game's rendering, world simulation, and user interface systems.
+The goal is to create a relaxing, creativity-focused experience where players can build rooms, arrange furniture, customize their surroundings, and create spaces of their own.
+
+The project is currently in active development, with a focus on establishing a flexible foundation for rendering, world representation, input handling, and user interface systems.
 
 ## Current Development
 
-The project is currently focused on its core systems, including:
+Development is currently focused on the game's underlying architecture and core systems.
 
-- Isometric world projection and rendering
+### Rendering and World
+
+- Isometric world-to-screen projection
 - Building and floor representation
 - Camera movement and navigation
-- Custom user interface framework
-- Input handling and event dispatching
-- Game loop and update management
+- Rendering infrastructure for isometric environments
 
-Features and systems are being developed incrementally.
+### User Interface
+
+- Custom UI framework built on Java2D
+- Container-based UI elements and reusable components
+- Flexible sizing and layout management
+- Interactive elements, including buttons and windows
+- Window dragging and resizing
+- Background rendering and nine-patch textures
+
+### Input and Game Architecture
+
+- Input event handling and dispatching
+- Mouse and keyboard interaction
+- Centralized game management
+- Game loop and update management
+- Support for interchangeable game states
+
+Systems are being developed incrementally, with an emphasis on modularity, reusability, and maintainability.
 
 ## Technology
 
-- **Language:** Java
-- **Graphics:** Java2D / Swing
-- **Build system:** Maven
+- **Language:** Java 25
+- **Graphics:** Java2D
+- **Windowing and UI:** Java Swing
+- **Build system:** Apache Maven
 
 ## Getting Started
 
@@ -49,11 +69,13 @@ Build the project:
 mvn clean package
 ```
 
-Run the application using your preferred Java IDE or the project's configured main class.
+Run the application using your preferred Java IDE, with `com.building.App` as the main class.
 
 ## Project Status
 
-IsometricBuilding is a work in progress. Its architecture and gameplay systems are actively evolving, and the project is not yet a finished game.
+IsometricBuilding is a work in progress. The project is currently focused on developing its core technical foundation rather than delivering a complete gameplay experience.
+
+Architecture and implementation details may change as development continues. Gameplay features and content will be introduced as the underlying systems mature.
 
 ## License
 
