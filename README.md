@@ -47,6 +47,16 @@ Systems are being developed incrementally, with an emphasis on modularity, reusa
 - **Windowing and UI:** Java Swing
 - **Build system:** Apache Maven
 
+## Screenshots and Demonstrations
+
+### Window System
+
+The project includes a custom window system built on its own UI framework. Windows support interactive dragging and resizing, with independently managed title bars, content panels, and borders.
+
+![Window system demonstration](docs/images/window-system.gif)
+
+*Demonstration of window movement, resizing, and content layout.*
+
 ## Getting Started
 
 ### Requirements
