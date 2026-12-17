@@ -53,7 +53,7 @@ Systems are being developed incrementally, with an emphasis on modularity, reusa
 
 The project includes a custom window system built on its own UI framework. Windows support interactive dragging and resizing, with independently managed title bars, content panels, and borders.
 
-![Window system demonstration](docs/images/window-system.gif)
+![Window system demonstration](docs/images/Window Animation.gif)
 
 *Demonstration of window movement, resizing, and content layout.*
 
