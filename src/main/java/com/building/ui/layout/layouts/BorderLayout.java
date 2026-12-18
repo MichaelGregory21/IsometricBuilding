@@ -8,10 +8,17 @@ import java.util.Map;
 import com.building.ui.container.UIContainer;
 import com.building.ui.UIElement;
 import com.building.ui.layout.constraints.BorderConstraints;
-import com.building.ui.layout.constraints.BorderConstraints.Region;
 import com.building.ui.layout.constraints.LayoutConstraints;
 
 public class BorderLayout implements UILayout {
+
+    public enum Region {
+        NORTH,
+        EAST,
+        SOUTH,
+        WEST,
+        CENTER
+    }
 
     private Map<Region, UIElement> resolveChildren(UIContainer container) {
         Map<Region, UIElement> regions = new EnumMap<>(Region.class);

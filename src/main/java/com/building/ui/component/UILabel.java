@@ -16,8 +16,6 @@ import com.building.ui.style.UIRenderable;
 
 public class UILabel extends UIElement implements UIRenderable {
 
-    private final double LINE_HEIGHT_MULTIPLIER = 1.0;
-
     private String text;
     private Font font;
     private Color color;
@@ -54,8 +52,16 @@ public class UILabel extends UIElement implements UIRenderable {
         invalidatePreferredSize();
     }
 
+    public String getText() {
+        return text;
+    }
+
     public void setColor(Color color) {
         this.color = color;
+    }
+
+    public Color getColor() {
+        return color;
     }
 
     public void setFont(Font font) {

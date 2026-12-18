@@ -1,5 +1,6 @@
 package com.building.ui.component;
 
+import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Insets;
 import java.awt.geom.Point2D;
@@ -13,6 +14,7 @@ import com.building.ui.input.UIInteractable;
 import com.building.ui.layout.constraints.LayoutConstraints;
 import com.building.ui.style.UIRenderable;
 import com.building.ui.style.backgrounds.UIBackground;
+import com.building.ui.style.backgrounds.UIColorBackground;
 import com.building.ui.style.backgrounds.UIImageBackground;
 import com.building.ui.style.backgrounds.UINinePanelBackground;
 
@@ -60,6 +62,14 @@ public class UIButton extends UIContainer implements UIInteractable, UIRenderabl
 
     public void setPressedBackground(UIBackground background) {
         this.pressedBackground = background;
+    }
+
+    @Override
+    public void setBackground(Color color) {
+        setIdleBackground(new UIColorBackground(color));
+        setHoveredBackground(new UIColorBackground(color.brighter()));
+        setPressedBackground(new UIColorBackground(color.darker()));
+        updateCurrentImage();
     }
 
     public void setIdleImage(BufferedImage image) {

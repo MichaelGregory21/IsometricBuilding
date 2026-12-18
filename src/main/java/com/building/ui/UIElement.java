@@ -1,5 +1,6 @@
 package com.building.ui;
 
+import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Insets;
 import java.awt.geom.Point2D;
@@ -9,6 +10,7 @@ import java.util.function.DoubleConsumer;
 import com.building.ui.container.UIContainer;
 import com.building.ui.layout.SizeSpec;
 import com.building.ui.style.backgrounds.UIBackground;
+import com.building.ui.style.backgrounds.UIColorBackground;
 
 public abstract class UIElement {
     
@@ -105,6 +107,7 @@ public abstract class UIElement {
     public void setSpec(SizeSpec spec) {
         this.widthSpec = spec;
         this.heightSpec = spec;
+        invalidatePreferredSize();
     }
 
     public SizeSpec getWidthSpec() {
@@ -128,6 +131,10 @@ public abstract class UIElement {
     public void setBackground(UIBackground background) {
         this.background = background;
         updateBackgroundSize();
+    }
+
+    public void setBackground(Color color) {
+        setBackground(new UIColorBackground(color));
     }
 
     public boolean hasBackground() {
@@ -163,6 +170,9 @@ public abstract class UIElement {
                                  this.padding.right != padding.right ||
                                  this.padding.left != padding.left;
         this.padding = (Insets) padding.clone();
+        if (paddingChanged) {
+            invalidatePreferredSize();
+        }
         return paddingChanged;
     }
 

@@ -29,7 +29,10 @@ public class DebugMenu extends UIContainer implements InputListener {
 
     public DebugMenu(InputDispatcher dispatcher) {
 
+        setBounds(10,10,300,120);
+
         setVisible(false);
+        setEnabled(true);
 
         fpsLabel = new UILabel();
         mousePositionLabel = new UILabel();
@@ -51,7 +54,7 @@ public class DebugMenu extends UIContainer implements InputListener {
         arrange();
 
         dispatcher.subscribe(this, InputEvent.Type.KEY_PRESSED, 
-            event -> setVisible(!isVisible()),
+            event -> {setVisible(!isVisible()); System.out.println("F3 Pressed! " + isVisible());},
             event -> event.getData() == Key.F3
         );
 
@@ -70,7 +73,7 @@ public class DebugMenu extends UIContainer implements InputListener {
                 isoPosition = IsometricProjection.screenToWorld(mousePosition.getX(), mousePosition.getY());
 
                 fpsLabel.setText("FPS: " + fps);
-                isoPositionLabel.setText("Projected Mouse Position: (" + Math.round(isoPosition.getX()) + ", " + Math.round(isoPosition.getY()) + ")");
+                isoPositionLabel.setText("Isometric Mouse Position: (" + Math.round(isoPosition.getX()) + ", " + Math.round(isoPosition.getY()) + ")");
                 mousePositionLabel.setText("Mouse Position: (" + mousePosition.getX() + ", " + mousePosition.getY() + ")");
                 keysLabel.setText("Keys Down: " + keysDown);
             }

@@ -1,13 +1,9 @@
 package com.building.ui.layout.constraints;
 
+import com.building.ui.layout.layouts.BorderLayout.Region;
+
 public class BorderConstraints implements LayoutConstraints {
-    public enum Region {
-        NORTH,
-        EAST,
-        SOUTH,
-        WEST,
-        CENTER
-    }
+    
 
     private final Region region;
 

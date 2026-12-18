@@ -1,0 +1,12 @@
+{
+    "type": "label",
+    "id": "welcomeLabel",
+    "text": "Hello from JSON",
+    "color": "#000000",
+    "font": {
+        "family": "Arial",
+        "style": "PLAIN",
+        "size": 24
+    },
+    "alignment": "CENTER"
+}

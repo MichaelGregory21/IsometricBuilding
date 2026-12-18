@@ -83,11 +83,21 @@ public abstract class ListLayout implements UILayout {
     }
 
     private double[] calculateSizes(List<UIElement> children, double availableSpace) {
-        int count = children.size(); 
+        int count = children.size();
         double[] sizes = new double[count];
 
         List<Integer> fillIndices = new ArrayList<>();
         double allocated = 0;
+
+        double totalProportion = 0;
+
+        for (UIElement child : children) {
+            SizeSpec spec = getPrimarySpec(child);
+
+            if (spec.getType() == SizeSpec.Type.PROPORTIONAL) {
+                totalProportion += spec.getValue();
+            }
+        }
 
         for (int i = 0; i < count; i++) {
             UIElement child = children.get(i);
@@ -98,28 +108,28 @@ public abstract class ListLayout implements UILayout {
                 continue;
             }
 
-            double requested;
+            double requested = switch (spec.getType()) {
 
-            switch (spec.getType()) {
-                case FIXED -> requested = spec.getValue();
+                case FIXED -> spec.getValue();
 
                 case PREFERRED -> {
                     Dimension preferred = child.getPreferredSize();
                     Insets p = child.getPadding();
 
-                    requested = isVertical()
+                    yield isVertical()
                             ? preferred.height + p.top + p.bottom
                             : preferred.width + p.left + p.right;
                 }
 
-                case PROPORTIONAL ->
-                    requested = availableSpace * spec.getValue();
+                case PROPORTIONAL -> totalProportion > 0
+                                ? availableSpace * spec.getValue() / totalProportion
+                                : 0;
 
                 default ->
                     throw new IllegalStateException(
                             "Unexpected size specification."
                     );
-            }
+            };
 
             sizes[i] = clamp(
                     requested,

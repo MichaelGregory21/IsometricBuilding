@@ -15,16 +15,18 @@ import com.building.input.InputHandler;
 import com.building.model.Building;
 import com.building.model.Floor;
 import com.building.rendering.Camera;
-import com.building.rendering.ImageUtils;
 import com.building.rendering.Renderer;
 import com.building.ui.UIManager;
 import com.building.ui.UIRenderer;
 import com.building.ui.component.UIButton;
-import com.building.ui.layout.CrossAlignment;
+import com.building.ui.component.UILabel;
+import com.building.ui.container.UIPanel;
 import com.building.ui.layout.SizeSpec;
+import com.building.ui.layout.constraints.GridConstraints;
 import com.building.ui.layout.layouts.GridLayout;
+import com.building.ui.layout.layouts.HorizontalLayout;
+import com.building.ui.layout.layouts.VerticalLayout;
 import com.building.ui.overlays.DebugMenu;
-import com.building.ui.style.backgrounds.UINinePanelBackground;
 import com.building.ui.window.UIWindow;
 import com.building.rendering.RenderContext;
 
@@ -68,37 +70,40 @@ public class Game {
         uiRenderer = new UIRenderer();
 
         debug = new DebugMenu(inputDispatcher);      
-
-        UIWindow window = new UIWindow();
-        window.setBounds(100, 100, 400, 800);
-        BufferedImage sprite;
-        try {
-            sprite = ImageIO.read(getClass().getResourceAsStream("/assets/window texture.png"));
-        } catch (IOException e) {
-            e.printStackTrace();
-            sprite = new BufferedImage(0, 0, 0, null);
-        }
-        double scale = 5.0;
-        sprite = ImageUtils.scale(sprite, scale);
-        UINinePanelBackground background = new UINinePanelBackground(sprite, new Insets((int) Math.ceil(1 * scale), 
-                                                                                        (int) Math.ceil(2 * scale), 
-                                                                                        (int) Math.ceil(4 * scale), 
-                                                                                        (int) Math.ceil(2 * scale)));
-        window.setBackground(background);
-        window.setClippingChildren(true);
-        window.setLayout(new GridLayout(3,10, 10, CrossAlignment.CENTER, CrossAlignment.CENTER));
-        window.setPadding(new Insets(10, 10, 10, 10));
-
-        uiManager.add(window);
-
-        for (int i = 0; i < 50; i++) {
-            UIButton indexButton = new UIButton("Label " + (i+1));
-            indexButton.setWidthSpec(SizeSpec.fill());
-            indexButton.setAction(indexButton::delete);
-            window.add(indexButton);
-        }        
-
         uiManager.add(debug);
+
+        UIWindow window = new UIWindow("Window Title");
+        window.setBounds(100, 100, 800, 600);
+
+        UIPanel windowPanel = window.getContentPanel();
+
+        UIPanel leftPanel = new UIPanel();
+        UIPanel rightPanel = new UIPanel();
+
+        leftPanel.setWidthSpec(SizeSpec.proportional(0.2));
+        rightPanel.setWidthSpec(SizeSpec.proportional(0.8));
+
+        windowPanel.add(leftPanel);
+        windowPanel.add(rightPanel);
+
+        leftPanel.setLayout(new VerticalLayout(3));
+        rightPanel.setLayout(new GridLayout(4, 3, 3));
+
+        windowPanel.setLayout(new HorizontalLayout(0));
+
+        for (int i = 0; i < 10; i++) {
+            leftPanel.add(new UILabel("Label #" + (i+1)));
+        }
+
+        for (int y = 0; y < 4; y++){
+            for (int x = 0; x < 4; x++) {
+                UIButton button = new UIButton("Button (" + (x+1) + ", " + (y+1) + ")");
+                button.setAction(() -> button.setEnabled(false));
+                rightPanel.add(button, new GridConstraints(x, y));
+            }
+        }
+
+        uiManager.add(window);        
     }
 
     public void start() {
@@ -128,7 +133,6 @@ public class Game {
     
     public void update(double deltaTime) {
         debug.fps = gameLoop.getFPS();
-        processInput();
         uiManager.update(deltaTime);
     }
 

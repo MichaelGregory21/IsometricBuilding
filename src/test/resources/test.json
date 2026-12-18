@@ -1,0 +1,5 @@
+{
+    "type": "label",
+    "id": "testLabel",
+    "text": "Hello from JSON!"
+}

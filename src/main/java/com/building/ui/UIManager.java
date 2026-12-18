@@ -89,6 +89,18 @@ public class UIManager implements InputListener {
         HitResult hit = findElementAt(position);
 
         updateHoveredElement(hit, position);
+
+        if (pressedElement != null &&
+            pressedElement.element() instanceof UIInteractable interactable) {
+
+            HitResult currentPosition = findElementPosition(pressedElement.element());
+
+            if (currentPosition != null) {
+                interactable.onPointerMove(
+                    toLocalPosition(position, currentPosition)
+                );
+            }
+        }
     }
 
     private void handleMousePressed(InputEvent event, int button) {
@@ -179,20 +191,20 @@ public class UIManager implements InputListener {
     }
 
     private void updateHoveredElement(HitResult hit, Point2D position) {
-        if (hoveredElement != null && (hit == null || hoveredElement.element() != hit.element())) {
+        if (hoveredElement != null &&
+            (hit == null || hoveredElement.element() != hit.element())) {
+
             if (hoveredElement.element() instanceof UIInteractable interactable) {
                 interactable.onPointerExit(toLocalPosition(position, hoveredElement));
             }
         }
 
-        if (hit != null && (hoveredElement == null || hoveredElement.element() != hit.element())) {
+        if (hit != null &&
+            (hoveredElement == null || hoveredElement.element() != hit.element())) {
+
             if (hit.element() instanceof UIInteractable interactable) {
                 interactable.onPointerEnter(toLocalPosition(position, hit));
             }
-        }
-
-        if (hit != null && hit.element() instanceof UIInteractable interactable) {
-            interactable.onPointerMove(toLocalPosition(position, hit));
         }
 
         hoveredElement = hit;
@@ -266,4 +278,46 @@ public class UIManager implements InputListener {
     private Point2D getEventPosition(InputEvent event) {
         return (Point2D) event.getData();
     }    
+
+    private HitResult findElementPosition(UIElement target) {
+        for (UIElement root : rootElements) {
+            HitResult result = findElementPosition(target, root, 0, 0);
+
+            if (result != null) {
+                return result;
+            }
+        }
+
+        return null;
+    }
+
+    private HitResult findElementPosition(
+            UIElement target,
+            UIElement element,
+            double parentX,
+            double parentY) {
+
+        Rectangle2D bounds = element.getBounds();
+
+        double absoluteX = parentX + bounds.getX();
+        double absoluteY = parentY + bounds.getY();
+
+        if (element == target) {
+            return new HitResult(element, absoluteX, absoluteY);
+        }
+
+        if (element instanceof UIContainer container) {
+            for (UIElement child : container.getChildren()) {
+                HitResult result = findElementPosition(
+                    target, child, absoluteX, absoluteY
+                );
+
+                if (result != null) {
+                    return result;
+                }
+            }
+        }
+
+        return null;
+    }
 }

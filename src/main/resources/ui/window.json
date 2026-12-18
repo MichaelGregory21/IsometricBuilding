@@ -1,0 +1,150 @@
+
+{
+  "type": "window",
+  "width": {
+    "type": "fixed",
+    "value": 400
+  },
+  "height": {
+    "type": "fixed",
+    "value": 300
+  },
+  "title": "Test window",
+  "layout": {
+    "type": "horizontal",
+    "spacing": 0
+  },
+  "children": [
+    {
+      "type": "panel",
+      "width": {
+        "type": "proportional",
+        "value": 1
+      },
+      "layout": {
+        "type": "vertical",
+        "spacing": 4
+      },
+      "children": [
+        { "type": "label", "text": "Label 1" },
+        { "type": "label", "text": "Label 2" },
+        { "type": "label", "text": "Label 3" },
+        { "type": "label", "text": "Label 4" },
+        { "type": "label", "text": "Label 5" }
+      ]
+    },
+    {
+      "type": "panel",
+      "width": {
+        "type": "proportional",
+        "value": 3
+      },
+      "layout": {
+        "type": "grid",
+        "columns": 4,
+        "horizontalGap": 4,
+        "verticalGap": 4,
+        "horizontalAlignment": "STRETCH",
+        "verticalAlignment": "STRETCH"
+      },
+      "children": [
+        {
+          "type": "button",
+          "backgroundColor": "#E57373",
+          "action": "hideSelf",
+          "constraints": { "row": 0, "column": 0 }
+        },
+        {
+          "type": "button",
+          "backgroundColor": "#F06292",
+          "action": "hideSelf",
+          "constraints": { "row": 0, "column": 1 }
+        },
+        {
+          "type": "button",
+          "backgroundColor": "#BA68C8",
+          "action": "hideSelf",
+          "constraints": { "row": 0, "column": 2 }
+        },
+        {
+          "type": "button",
+          "backgroundColor": "#9575CD",
+          "action": "hideSelf",
+          "constraints": { "row": 0, "column": 3 }
+        },
+        {
+          "type": "button",
+          "backgroundColor": "#7986CB",
+          "action": "hideSelf",
+          "constraints": { "row": 1, "column": 0 }
+        },
+        {
+          "type": "button",
+          "backgroundColor": "#64B5F6",
+          "action": "hideSelf",
+          "constraints": { "row": 1, "column": 1 }
+        },
+        {
+          "type": "button",
+          "backgroundColor": "#4FC3F7",
+          "action": "hideSelf",
+          "constraints": { "row": 1, "column": 2 }
+        },
+        {
+          "type": "button",
+          "backgroundColor": "#4DB6AC",
+          "action": "hideSelf",
+          "constraints": { "row": 1, "column": 3 }
+        },
+        {
+          "type": "button",
+          "backgroundColor": "#81C784",
+          "action": "hideSelf",
+          "constraints": { "row": 2, "column": 0 }
+        },
+        {
+          "type": "button",
+          "backgroundColor": "#AED581",
+          "action": "hideSelf",
+          "constraints": { "row": 2, "column": 1 }
+        },
+        {
+          "type": "button",
+          "backgroundColor": "#DCE775",
+          "action": "hideSelf",
+          "constraints": { "row": 2, "column": 2 }
+        },
+        {
+          "type": "button",
+          "backgroundColor": "#FFF176",
+          "action": "hideSelf",
+          "constraints": { "row": 2, "column": 3 }
+        },
+        {
+          "type": "button",
+          "backgroundColor": "#FFD54F",
+          "action": "hideSelf",
+          "constraints": { "row": 3, "column": 0 }
+        },
+        {
+          "type": "button",
+          "backgroundColor": "#FFB74D",
+          "action": "hideSelf",
+          "constraints": { "row": 3, "column": 1 }
+        },
+        {
+          "type": "button",
+          "backgroundColor": "#FF8A65",
+          "action": "hideSelf",
+          "constraints": { "row": 3, "column": 2 }
+        },
+        {
+          "type": "button",
+          "backgroundColor": "#A1887F",
+          "action": "hideSelf",
+          "constraints": { "row": 3, "column": 3 }
+        }
+      ]
+    }
+  ]
+}
